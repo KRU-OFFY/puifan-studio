@@ -102,3 +102,81 @@ a {
   margin: 0;
   text-align: center;
 }
+
+/* ── App shell (app/(app)/layout.tsx) ─────────────────── */
+.app-shell {
+  border-bottom: 1px solid #2a3350;
+  background: #0f1630;
+  padding: 12px 24px;
+}
+
+.app-shell-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.app-shell-brand {
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.app-shell-links {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+}
+
+.app-shell-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-shell-email {
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell-logout {
+  width: auto;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.app-shell-channels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  max-width: 960px;
+  margin: 10px auto 0;
+  font-size: 14px;
+}
+
+.app-shell-label {
+  color: var(--muted);
+}
+
+.app-shell-muted {
+  color: var(--muted);
+}
+
+.app-shell-channel {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.app-shell-sub {
+  font-size: 13px;
+}

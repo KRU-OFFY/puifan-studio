@@ -2,7 +2,13 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
-import { DASHBOARD_NAV_LINKS, NAV_PATH_HINT } from "./links";
+import {
+  APP_NAV_LINKS,
+  CHANNEL_NAV_SECTIONS,
+  DASHBOARD_NAV_LINKS,
+  NAV_PATH_HINT,
+  channelNavLinks,
+} from "./links";
 
 // resolve จากตำแหน่งไฟล์ test เอง ไม่พึ่ง cwd — ให้รันได้ทั้งเครื่องและ CI
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -79,5 +85,35 @@ describe("DASHBOARD_NAV_LINKS", () => {
 describe("NAV_PATH_HINT", () => {
   it("มีข้อความบอกเส้นทาง", () => {
     expect(NAV_PATH_HINT.trim()).not.toBe("");
+  });
+});
+
+describe("APP_NAV_LINKS (เมนูหลักของ shell)", () => {
+  it("ทุก href ชี้ route static ที่มี page.tsx จริง และไม่ซ้ำ", () => {
+    const hrefs = APP_NAV_LINKS.map((l) => l.href);
+    expect(hrefs.filter((h) => !STATIC_ROUTES.includes(h))).toEqual([]);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+});
+
+describe("CHANNEL_NAV_SECTIONS / channelNavLinks (deep link ช่อง)", () => {
+  it("ทุก segment มี route /channels/[id]/<segment> จริง", () => {
+    const missing = CHANNEL_NAV_SECTIONS.filter(
+      (s) => !ROUTES.includes(`/channels/[id]/${s.segment}`),
+    ).map((s) => s.segment);
+    expect(missing).toEqual([]);
+  });
+
+  it("สร้าง href ตาม id ของช่องและเรียงตาม section", () => {
+    expect(channelNavLinks("abc-123").map((l) => l.href)).toEqual([
+      "/channels/abc-123/episodes",
+      "/channels/abc-123/characters",
+      "/channels/abc-123/assets",
+    ]);
+  });
+
+  it("encode id กัน path แปลกปลอม", () => {
+    const hrefs = channelNavLinks("a/b?x=1").map((l) => l.href);
+    expect(hrefs.every((h) => !h.includes("a/b") && !h.includes("?"))).toBe(true);
   });
 });
