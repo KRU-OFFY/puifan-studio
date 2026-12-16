@@ -20,7 +20,7 @@ async function checkSupabase(): Promise<ConnectionStatus> {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return { state: "missing-env" };
   try {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const { error } = await supabase.from("pillars").select("id").limit(1);
     // ตารางยังไม่ถูกสร้าง (42P01) ไม่ถือว่าเชื่อมต่อไม่ได้ — ต่อ DB ติดแล้ว
     if (error && !/relation .* does not exist/i.test(error.message)) {
@@ -34,7 +34,7 @@ async function checkSupabase(): Promise<ConnectionStatus> {
 }
 
 export default async function DashboardPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

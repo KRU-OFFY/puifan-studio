@@ -21,14 +21,13 @@ type EpisodeRow = {
   updated_at: string;
 };
 
-export default async function EpisodesListPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: { status?: string; pillar?: string; page?: string };
+export default async function EpisodesListPage(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ status?: string; pillar?: string; page?: string }>;
 }) {
-  const supabase = createSupabaseServerClient();
+  const params = await props.params;
+  const searchParams = await props.searchParams;
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
