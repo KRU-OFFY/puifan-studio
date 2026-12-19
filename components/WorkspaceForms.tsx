@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
+import { useEchoActionState } from "@/lib/forms/useEchoActionState";
+import { fv, fchecked } from "@/lib/forms/values";
 import {
   createWorkspace,
   renameWorkspace,
@@ -19,21 +21,21 @@ function SubmitButton({ label }: { label: string }) {
 }
 
 export function CreateWorkspaceForm() {
-  const [state, formAction] = useFormState(createWorkspace, initialState);
+  const [state, formAction] = useEchoActionState(createWorkspace, initialState);
   return (
     <form action={formAction} className="auth-form" style={{ maxWidth: 420 }}>
       <label className="auth-label">
         ชื่อ workspace
-        <input name="name" required maxLength={80} className="auth-input" placeholder="เช่น Puifun Studio" />
+        <input name="name" required maxLength={80} defaultValue={fv(state.values, "name")} className="auth-input" placeholder="เช่น Puifun Studio" />
       </label>
       <div style={{ display: "flex", gap: 12 }}>
         <label className="auth-label" style={{ flex: 1 }}>
           Timezone
-          <input name="timezone" defaultValue="Asia/Bangkok" className="auth-input" />
+          <input name="timezone" defaultValue={fv(state.values, "timezone", "Asia/Bangkok")} className="auth-input" />
         </label>
         <label className="auth-label" style={{ width: 120 }}>
           Currency
-          <input name="currency" defaultValue="THB" className="auth-input" />
+          <input name="currency" defaultValue={fv(state.values, "currency", "THB")} className="auth-input" />
         </label>
       </div>
       {state.error && <p role="alert" className="auth-error">{state.error}</p>}
@@ -49,13 +51,13 @@ export function RenameWorkspaceForm({
   id: string;
   currentName: string;
 }) {
-  const [state, formAction] = useFormState(renameWorkspace, initialState);
+  const [state, formAction] = useEchoActionState(renameWorkspace, initialState);
   return (
     <form action={formAction} className="auth-form" style={{ maxWidth: 420 }}>
       <input type="hidden" name="id" value={id} />
       <label className="auth-label">
         ชื่อ workspace
-        <input name="name" required maxLength={80} defaultValue={currentName} className="auth-input" />
+        <input name="name" required maxLength={80} defaultValue={fv(state.values, "name", currentName)} className="auth-input" />
       </label>
       {state.error && <p role="alert" className="auth-error">{state.error}</p>}
       {state.message && <p role="status" className="auth-ok">{state.message}</p>}
