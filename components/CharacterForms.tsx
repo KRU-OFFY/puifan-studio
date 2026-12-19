@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
+import { useEchoActionState } from "@/lib/forms/useEchoActionState";
+import { fv, fchecked, type EchoValues } from "@/lib/forms/values";
 import {
   createCharacter,
   updateCharacter,
@@ -45,21 +47,21 @@ function jsonText(v: unknown): string {
   return JSON.stringify(v, null, 2);
 }
 
-function Fields({ d }: { d?: Partial<CharacterDefaults> }) {
+function Fields({ d, values }: { d?: Partial<CharacterDefaults>; values?: EchoValues }) {
   const appearsIn = d?.appears_in ?? [];
   return (
     <>
       <label className="auth-label">
         ชื่อ
-        <input name="name" required maxLength={80} defaultValue={d?.name ?? ""} className="auth-input" />
+        <input name="name" required maxLength={80} defaultValue={fv(values, "name", d?.name ?? "")} className="auth-input" />
       </label>
       <label className="auth-label">
         slug (a-z, 0-9, -)
-        <input name="slug" required defaultValue={d?.slug ?? ""} className="auth-input" placeholder="nong-pui" />
+        <input name="slug" required defaultValue={fv(values, "slug", d?.slug ?? "")} className="auth-input" placeholder="nong-pui" />
       </label>
       <label className="auth-label">
         ประเภท
-        <select name="type" defaultValue={d?.type ?? "character"} className="auth-input" required>
+        <select name="type" key={fv(values, "type", d?.type ?? "character")} defaultValue={fv(values, "type", d?.type ?? "character")} className="auth-input" required>
           {CHARACTER_TYPES.map((t) => (
             <option key={t} value={t}>{TYPE_LABEL[t]}</option>
           ))}
@@ -67,15 +69,15 @@ function Fields({ d }: { d?: Partial<CharacterDefaults> }) {
       </label>
       <label className="auth-label">
         บทบาท (role)
-        <input name="role" defaultValue={d?.role ?? ""} className="auth-input" />
+        <input name="role" defaultValue={fv(values, "role", d?.role ?? "")} className="auth-input" />
       </label>
       <label className="auth-label">
         สปีชีส์ (species)
-        <input name="species" defaultValue={d?.species ?? ""} className="auth-input" />
+        <input name="species" defaultValue={fv(values, "species", d?.species ?? "")} className="auth-input" />
       </label>
       <label className="auth-label">
         คำอธิบายสั้น
-        <input name="description" defaultValue={d?.description ?? ""} className="auth-input" />
+        <input name="description" defaultValue={fv(values, "description", d?.description ?? "")} className="auth-input" />
       </label>
 
       <fieldset style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 12, marginTop: 8 }}>
@@ -83,7 +85,7 @@ function Fields({ d }: { d?: Partial<CharacterDefaults> }) {
         <div style={{ display: "flex", gap: 16 }}>
           {PILLAR_CODES.map((c) => (
             <label key={c} style={{ display: "flex", gap: 4, alignItems: "center" }}>
-              <input type="checkbox" name={`appears_${c}`} defaultChecked={appearsIn.includes(c)} />
+              <input type="checkbox" name={`appears_${c}`} defaultChecked={fchecked(values, `appears_${c}`, appearsIn.includes(c))} />
               {c}
             </label>
           ))}
@@ -92,38 +94,38 @@ function Fields({ d }: { d?: Partial<CharacterDefaults> }) {
 
       <label className="auth-label">
         บุคลิก (personality — คั่นด้วยคอมมา/บรรทัด)
-        <textarea name="personality" rows={2} defaultValue={(d?.personality ?? []).join(", ")} className="auth-input" />
+        <textarea name="personality" rows={2} defaultValue={fv(values, "personality", (d?.personality ?? []).join(", "))} className="auth-input" />
       </label>
       <label className="auth-label">
         ข้อห้าม (forbidden — คั่นด้วยคอมมา/บรรทัด)
-        <textarea name="forbidden" rows={2} defaultValue={(d?.forbidden ?? []).join(", ")} className="auth-input" />
+        <textarea name="forbidden" rows={2} defaultValue={fv(values, "forbidden", (d?.forbidden ?? []).join(", "))} className="auth-input" />
       </label>
       <label className="auth-label">
         canonical prompt (image_prompt)
-        <textarea name="image_prompt" rows={3} defaultValue={d?.image_prompt ?? ""} className="auth-input" />
+        <textarea name="image_prompt" rows={3} defaultValue={fv(values, "image_prompt", d?.image_prompt ?? "")} className="auth-input" />
       </label>
       <label className="auth-label">
         anchor image URL (optional)
-        <input name="anchor_image_url" defaultValue={d?.anchor_image_url ?? ""} className="auth-input" />
+        <input name="anchor_image_url" defaultValue={fv(values, "anchor_image_url", d?.anchor_image_url ?? "")} className="auth-input" />
       </label>
       <label className="auth-label">
         appearance (JSON · ว่างได้)
-        <textarea name="appearance" rows={3} defaultValue={jsonText(d?.appearance)} className="auth-input" />
+        <textarea name="appearance" rows={3} defaultValue={fv(values, "appearance", jsonText(d?.appearance))} className="auth-input" />
       </label>
       <label className="auth-label">
         voice (JSON · ว่างได้)
-        <textarea name="voice" rows={3} defaultValue={jsonText(d?.voice)} className="auth-input" />
+        <textarea name="voice" rows={3} defaultValue={fv(values, "voice", jsonText(d?.voice))} className="auth-input" />
       </label>
     </>
   );
 }
 
 export function CreateCharacterForm({ channelId }: { channelId: string }) {
-  const [state, formAction] = useFormState(createCharacter, initialState);
+  const [state, formAction] = useEchoActionState(createCharacter, initialState);
   return (
     <form action={formAction} className="auth-form" style={{ maxWidth: 560 }}>
       <input type="hidden" name="channel_id" value={channelId} />
-      <Fields />
+      <Fields values={state.values} />
       {state.error && <p role="alert" className="auth-error">{state.error}</p>}
       <SubmitButton label="สร้างตัวละคร" />
     </form>
@@ -137,11 +139,11 @@ export function EditCharacterForm({
   characterId: string;
   defaults: CharacterDefaults;
 }) {
-  const [state, formAction] = useFormState(updateCharacter, initialState);
+  const [state, formAction] = useEchoActionState(updateCharacter, initialState);
   return (
     <form action={formAction} className="auth-form" style={{ maxWidth: 560 }}>
       <input type="hidden" name="id" value={characterId} />
-      <Fields d={defaults} />
+      <Fields d={defaults} values={state.values} />
       {state.error && <p role="alert" className="auth-error">{state.error}</p>}
       {state.message && <p style={{ color: "var(--ok)" }}>{state.message}</p>}
       <SubmitButton label="บันทึกการแก้ไข" />

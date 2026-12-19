@@ -36,12 +36,11 @@ function toDateInput(ts: string | null): string {
   return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
 }
 
-export default async function AssetDetailPage({
-  params,
-}: {
-  params: { id: string };
+export default async function AssetDetailPage(props: {
+  params: Promise<{ id: string }>;
 }) {
-  const supabase = createSupabaseServerClient();
+  const params = await props.params;
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

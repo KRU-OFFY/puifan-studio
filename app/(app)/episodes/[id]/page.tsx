@@ -25,12 +25,11 @@ type Episode = {
   seed_data: unknown;
 };
 
-export default async function EpisodeDetailPage({
-  params,
-}: {
-  params: { id: string };
+export default async function EpisodeDetailPage(props: {
+  params: Promise<{ id: string }>;
 }) {
-  const supabase = createSupabaseServerClient();
+  const params = await props.params;
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

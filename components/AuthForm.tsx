@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
+import { useEchoActionState } from "@/lib/forms/useEchoActionState";
+import { fv } from "@/lib/forms/values";
 import Link from "next/link";
 import type { AuthState } from "@/lib/auth/actions";
 
@@ -26,7 +28,7 @@ export function AuthForm({
   submitLabel: string;
   footer: React.ReactNode;
 }) {
-  const [state, formAction] = useFormState(action, initialState);
+  const [state, formAction] = useEchoActionState(action, initialState);
 
   return (
     <form action={formAction} className="auth-form">
@@ -35,6 +37,7 @@ export function AuthForm({
         <input
           type="email"
           name="email"
+          defaultValue={fv(state.values, "email")}
           autoComplete="email"
           required
           className="auth-input"

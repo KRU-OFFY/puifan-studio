@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
+import { useEchoActionState } from "@/lib/forms/useEchoActionState";
+import { fv, type EchoValues } from "@/lib/forms/values";
 import {
   createEpisode,
   updateEpisode,
@@ -30,14 +32,16 @@ function SubmitButton({ label }: { label: string }) {
 function PillarSelect({
   pillars,
   defaultValue,
+  values,
 }: {
   pillars: PillarOption[];
   defaultValue?: string | null;
+  values?: EchoValues;
 }) {
   return (
     <label className="auth-label">
       เสาเนื้อหา (pillar)
-      <select name="pillar_id" defaultValue={defaultValue ?? ""} className="auth-input">
+      <select name="pillar_id" key={fv(values, "pillar_id", defaultValue ?? "")} defaultValue={fv(values, "pillar_id", defaultValue ?? "")} className="auth-input">
         <option value="">— ไม่ระบุ —</option>
         {pillars.map((p) => (
           <option key={p.id} value={p.id}>
@@ -56,15 +60,15 @@ export function CreateEpisodeForm({
   channelId: string;
   pillars: PillarOption[];
 }) {
-  const [state, formAction] = useFormState(createEpisode, initialState);
+  const [state, formAction] = useEchoActionState(createEpisode, initialState);
   return (
     <form action={formAction} className="auth-form" style={{ maxWidth: 480 }}>
       <input type="hidden" name="channel_id" value={channelId} />
       <label className="auth-label">
         ชื่อตอน
-        <input name="title" required maxLength={160} className="auth-input" placeholder="เช่น นิทานคืนที่ดาวหล่น" />
+        <input name="title" required maxLength={160} defaultValue={fv(state.values, "title")} className="auth-input" placeholder="เช่น นิทานคืนที่ดาวหล่น" />
       </label>
-      <PillarSelect pillars={pillars} />
+      <PillarSelect pillars={pillars} values={state.values} />
       {state.error && <p role="alert" className="auth-error">{state.error}</p>}
       <SubmitButton label="สร้างตอน" />
     </form>
@@ -78,18 +82,18 @@ export function EditEpisodeForm({
   episode: { id: string; title: string; script: string | null; pillar_id: string | null };
   pillars: PillarOption[];
 }) {
-  const [state, formAction] = useFormState(updateEpisode, initialState);
+  const [state, formAction] = useEchoActionState(updateEpisode, initialState);
   return (
     <form action={formAction} className="auth-form" style={{ maxWidth: 640 }}>
       <input type="hidden" name="id" value={episode.id} />
       <label className="auth-label">
         ชื่อตอน
-        <input name="title" required maxLength={160} defaultValue={episode.title} className="auth-input" />
+        <input name="title" required maxLength={160} defaultValue={fv(state.values, "title", episode.title)} className="auth-input" />
       </label>
-      <PillarSelect pillars={pillars} defaultValue={episode.pillar_id} />
+      <PillarSelect pillars={pillars} defaultValue={episode.pillar_id} values={state.values} />
       <label className="auth-label">
         บท (script)
-        <textarea name="script" rows={10} defaultValue={episode.script ?? ""} className="auth-input" />
+        <textarea name="script" rows={10} defaultValue={fv(state.values, "script", episode.script ?? "")} className="auth-input" />
       </label>
       {state.error && <p role="alert" className="auth-error">{state.error}</p>}
       {state.message && <p style={{ color: "var(--ok)" }}>{state.message}</p>}
@@ -105,7 +109,7 @@ export function TransitionControls({
   episodeId: string;
   status: EpisodeStatus;
 }) {
-  const [state, formAction] = useFormState(transitionEpisode, initialState);
+  const [state, formAction] = useEchoActionState(transitionEpisode, initialState);
   const nexts = allowedNextStatuses(status);
 
   if (nexts.length === 0) {
@@ -154,7 +158,7 @@ export function DeleteEpisodeControl({
   channelId: string;
   title: string;
 }) {
-  const [state, formAction] = useFormState(deleteEpisode, initialState);
+  const [state, formAction] = useEchoActionState(deleteEpisode, initialState);
   return (
     <div>
       <form

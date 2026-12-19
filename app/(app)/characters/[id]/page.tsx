@@ -10,12 +10,11 @@ export const dynamic = "force-dynamic";
 
 type Character = CharacterDefaults & { id: string; channel_id: string };
 
-export default async function CharacterDetailPage({
-  params,
-}: {
-  params: { id: string };
+export default async function CharacterDetailPage(props: {
+  params: Promise<{ id: string }>;
 }) {
-  const supabase = createSupabaseServerClient();
+  const params = await props.params;
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

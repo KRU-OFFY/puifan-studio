@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
+import { useEchoActionState } from "@/lib/forms/useEchoActionState";
+import { fv } from "@/lib/forms/values";
 import {
   linkCharacter,
   unlinkCharacter,
@@ -29,7 +31,7 @@ export function EpisodeCharacters({
   linked: CharacterOption[];
   available: CharacterOption[]; // characters ของ channel เดียวกันที่ยังไม่ผูก
 }) {
-  const [state, formAction] = useFormState(linkCharacter, initialState);
+  const [state, formAction] = useEchoActionState(linkCharacter, initialState);
 
   return (
     <div>
@@ -58,7 +60,7 @@ export function EpisodeCharacters({
       {available.length > 0 ? (
         <form action={formAction} style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
           <input type="hidden" name="episode_id" value={episodeId} />
-          <select name="character_id" required className="auth-input" style={{ maxWidth: 280 }}>
+          <select name="character_id" key={fv(state.values, "character_id")} defaultValue={fv(state.values, "character_id")} required className="auth-input" style={{ maxWidth: 280 }}>
             <option value="">— เลือกตัวละคร —</option>
             {available.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>

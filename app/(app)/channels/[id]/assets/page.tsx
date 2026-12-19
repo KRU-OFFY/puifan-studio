@@ -25,14 +25,13 @@ type AssetRow = {
   episode_id: string | null;
 };
 
-export default async function AssetsListPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: { type?: string; role?: string; episode?: string; page?: string };
+export default async function AssetsListPage(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ type?: string; role?: string; episode?: string; page?: string }>;
 }) {
-  const supabase = createSupabaseServerClient();
+  const params = await props.params;
+  const searchParams = await props.searchParams;
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

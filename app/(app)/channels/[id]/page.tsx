@@ -15,12 +15,11 @@ type Channel = {
   status: string;
 };
 
-export default async function ChannelDetailPage({
-  params,
-}: {
-  params: { id: string };
+export default async function ChannelDetailPage(props: {
+  params: Promise<{ id: string }>;
 }) {
-  const supabase = createSupabaseServerClient();
+  const params = await props.params;
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
