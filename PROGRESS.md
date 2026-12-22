@@ -3,7 +3,7 @@
 > **อ่านไฟล์นี้ก่อนเริ่มทำงานต่อทุกครั้ง** แล้วดำเนินการจากส่วน "ขั้นตอนถัดไป" ด้านล่าง
 > เมื่อคืบหน้า อย่าลืมอัปเดตวันที่ และย้ายงานที่เสร็จไปไว้ในส่วน "ทำเสร็จแล้ว"
 
-**อัปเดตล่าสุด:** 30 ก.ย. 2026 (main = `5b066ca` · เมนูลัดบน Dashboard merged แล้ว)
+**อัปเดตล่าสุด:** 15 ธ.ค. 2026 (main = `24be029` · PR #16 sanitize error merged · branch `feat/app-layout-nav` รอ merge)
 
 ---
 
@@ -14,6 +14,8 @@
 - ตัวชี้วัดหลัก: rewatch rate และ asset reuse ratio (สำคัญกว่า RPM)
 
 ## ทำเสร็จล่าสุด (ส.ค.–ก.ย. 2026)
+- **✅ sanitize `error.message` ทั่วแอป — PR #16 merged (`24be029`, 30 ก.ย. 2026)** — `lib/errors.ts` (`toUserMessage`) + `lib/errors.server.ts` (`reportError`/`logServerError` ตัด JWT/คีย์ `sb_*`/Bearer ก่อน log) แทน 18 จุดที่เคยส่งข้อความดิบถึงผู้ใช้
+  - ตรวจซ้ำ 15 ธ.ค. 2026 ด้วย grep `.message` ใน `app/ lib/ components/`: ที่เหลือใช้ match pattern หรือ log ฝั่ง server เท่านั้น ไม่มีจุดส่งข้อความดิบถึง UI (ผล test/CI อ้างตามรายงานใน commit ไม่ได้รันซ้ำ)
 - **✅ ปิด blocker deploy Vercel (18 ก.ย. 2026)** — `ai-you-tube-studio.vercel.app` = **Ready** ที่ `edb9477`
   - **สาเหตุจริง (อ่านจาก build log):** Supabase marketplace integration ผี (`supabase-orange-compass` ชี้ฐานข้อมูล `fejdbckepcgcelkzpmtw` ที่ไม่มีอยู่แล้ว) → build ตายที่ขั้น **Provisioning Integrations** ภายใน 2 วินาที ทุกครั้ง
   - **วิธีแก้:** ตัด integration ผีออกจากโปรเจกต์ + แก้ `NEXT_PUBLIC_SUPABASE_ANON_KEY` (เดิมใส่ **service_role key ผิด**) + ขยาย env เป็น Production+Preview + redeploy
@@ -44,6 +46,11 @@
   - **ไม่ว่าผลเป็นแบบไหน การตัด key เดิมยังเป็นงานอันดับ 1** (key เคยถูกวางในแชตแน่นอนอยู่แล้ว)
   - **วิธีที่เลือก = ย้ายไป API key แบบใหม่ (`sb_publishable_` / `sb_secret_`) แล้ว Disable legacy API keys — ไม่ใช่ rotate JWT secret** (โปรเจกต์นี้มีคีย์ทั้งสองแบบให้ใช้อยู่แล้ว · rotate JWT secret จะพลอยเปลี่ยน `anon` ด้วย และยังทิ้ง legacy key ไว้ให้เผลอใช้ผิดซ้ำ) → ขั้นตอนอยู่ที่ "ขั้นตอนถัดไป" ข้อ 1
   - ถ้ายืนยันว่ามี Ready deployment ที่ฝังค่านั้น → เพิ่มงาน: **ลบ/ปิด deployment นั้นหลังตัด legacy key**
+  - **ข้อมูลใหม่จาก Vercel API (อ่านอย่างเดียว ไม่ถอดรหัสค่า · 15 ธ.ค. 2026):** project `puifan-studio` มี env แค่ 2 ตัว (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) ทั้ง Production+Preview
+    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` แก้ครั้งสุดท้าย **18 ก.ย. 2026** (ครั้งเดียวกับที่แก้ deploy blocker) → **ยังไม่มีการเปลี่ยนค่าหลังจากนั้น** จึงมีแนวโน้มสูงว่าขั้นย้ายไป `sb_publishable_` บน Vercel ยังไม่ได้ทำ (ยืนยันรูปแบบคีย์ไม่ได้โดยไม่ถอดรหัส)
+    - **ไม่มี `SUPABASE_SERVICE_ROLE_KEY` บน Vercel เลย** → `createSupabaseAdminClient()` ที่ `recordLoginFailure` ใช้น่าจะล้มบน prod (best-effort จึงไม่พัง แต่ audit `auth.login` failure อาจไม่ถูกบันทึก) — ⏳ ยังไม่ยืนยันบน DB จริง ต้องมี `sb_secret_…` ใส่ก่อน หรือตัดสินใจว่าจะไม่ใช้เส้นทางนี้
+    - Vercel project ตั้ง SSO protection (`all_except_custom_domains`) → เหตุผลที่ sandbox ของช่างเปิด `*.vercel.app` ไม่ได้ (403)
+    - production ล่าสุด = `24be029` (READY, 30 ก.ย. 2026)
 - **⏳ งานเก็บกวาดฝั่งเจ้าของ (ไม่บล็อกงานโค้ด):** ลบ Cloudflare Worker `ai-youtube-studio` + ตัด GitHub integration · ตั้ง branch protection บน `main` (กัน push ตรง)
 
 ## ทำเสร็จแล้ว (Week 0)
@@ -185,11 +192,13 @@
    - gap ที่เหลือ: ยังไม่มี UI component library (ทำ ad-hoc inline style ต่อหน้า) — **รับเป็นหนี้เทคนิค** (ฝ่ายวางแผนสั่ง NOT NOW)
    - รอสมองเคาะ scope ก่อนทำ Plan
 3. **ตรวจว่า `vercel.json` ยังจำเป็นไหม** — ไม่ผิดแต่ซ้ำซ้อนกับ Framework Preset (Next.js) ใน dashboard · เก็บไว้ได้ ไม่เร่ง
-4. **แสดง `error.message` ดิบให้ผู้ใช้ทั่วแอป** — `app/(app)/dashboard/page.tsx`, `app/(app)/workspaces/page.tsx` และ fallback ของ action แทบทุกตัวใน `lib/*/actions.ts` คืนข้อความ error จาก Postgres/PostgREST ตรง ๆ (ชื่อตาราง/constraint/policy)
-   - ไม่พบเส้นทางที่ secret หรือ PII หลุด (client ไม่ใส่ค่า apikey ลงใน message) และทุกจุดอยู่หลัง auth guard · schema ก็เปิดเผยอยู่แล้วใน `supabase/migrations/` ของ repo public → ผลกระทบจริงต่ำ
-   - **ควรแก้ทั้งแอปรวดเดียว** (map เป็นข้อความกลาง + `console.error` ตัวจริงฝั่ง server) ไม่ใช่แก้เฉพาะหน้าใดหน้าหนึ่ง เพราะจะทำให้พฤติกรรมไม่สม่ำเสมอ
-5. **ไม่มี `app/(app)/layout.tsx` → ไม่มี nav ร่วม** — แต่ละหน้าเขียนลิงก์ย้อนกลับเอง · เมนูลัดบน Dashboard ชี้ได้แค่ `/workspaces` เพราะตอน/ตัวละคร/asset อยู่ใต้ `channels/[id]/` ทั้งหมด
-   - งานนี้ให้รวม **deep link** (ดึง workspace/channel ของผู้ใช้มาลัดตรงไปตอน/ตัวละคร — แนวคิด Option B ที่เลื่อนไว้) เข้ามาด้วยในคราวเดียว
+4. ~~แสดง `error.message` ดิบให้ผู้ใช้ทั่วแอป~~ — ✅ เสร็จใน PR #16 (ดูส่วน "ทำเสร็จล่าสุด")
+5. **✅ `app/(app)/layout.tsx` + nav ร่วม + deep link ช่อง — ทำแล้วบน branch `feat/app-layout-nav` (รอหัวหน้า merge)**
+   - shell ร่วมทุกหน้าใน `(app)`: เมนูหลัก (`APP_NAV_LINKS`) + รายการช่องของผู้ใช้พร้อมลิงก์ลัด ตอน/ตัวละคร/Asset (`channelNavLinks`) + ออกจากระบบ (ถอดปุ่มซ้ำบน Dashboard)
+   - รายการช่องอ่านผ่าน RLS (ไม่ใช้ service role) เพดาน 20 ช่อง · error ผ่าน `reportError` · layout ตรวจ session ซ้ำเป็น defense in depth เท่านั้น — **แต่ละหน้ายังต้องตรวจ session/RLS ของตัวเอง** (layout กับ page render คู่ขนานกัน)
+   - `lib/nav/links.test.ts` เพิ่ม 4 test: เมนูหลักไม่ชี้ route ตาย · segment ของ deep link ต้องมี `channels/[id]/<segment>/page.tsx` จริง · encode id
+   - Verify (รันจริง 15 ธ.ค. 2026): lint ✅ · typecheck ✅ · test **121** (เพิ่ม 4) ✅ · build ✅ (ใช้ env placeholder) · `git diff` ไม่พบ secret
+   - ⏳ ยังไม่ได้ดูหน้าจริงด้วยตา (เปิดแอปไม่ได้) → หัวหน้าเปิด Preview ดู: shell ขึ้นทุกหน้า · ลิงก์ลัดตอน/ตัวละคร/Asset กดแล้วเข้าถูกช่อง · ออกจากระบบได้
 6. **งานเก็บกวาดฝั่งเจ้าของ** (คู่ขนาน ไม่บล็อกงานโค้ด): ลบ Cloudflare Worker · branch protection main
 
 ## งานฝั่งเจ้าของ (ผมทำแทนไม่ได้ — ทำคู่ขนาน)
