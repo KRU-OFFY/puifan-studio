@@ -17,7 +17,7 @@ type NavChannel = { id: string; name: string; status: string };
 // หมายเหตุความปลอดภัย: layout ไม่ใช่จุดบังคับสิทธิ์เดียว (หน้าแต่ละหน้า render คู่ขนานกับ layout)
 // → ทุกหน้ายังต้องตรวจ session/RLS ของตัวเองต่อไป; ที่นี่ตรวจซ้ำเป็น defense in depth เท่านั้น
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

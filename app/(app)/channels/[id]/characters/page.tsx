@@ -20,14 +20,13 @@ type CharacterRow = {
   appears_in: string[];
 };
 
-export default async function CharactersListPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: { type?: string };
+export default async function CharactersListPage(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ type?: string }>;
 }) {
-  const supabase = createSupabaseServerClient();
+  const params = await props.params;
+  const searchParams = await props.searchParams;
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

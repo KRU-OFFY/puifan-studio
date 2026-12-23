@@ -4,8 +4,9 @@ import { cookies } from "next/headers";
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
 // ใช้ใน Server Component / Server Action / Route Handler
-export function createSupabaseServerClient() {
-  const cookieStore = cookies();
+// Next 15: cookies() เป็น async → ฟังก์ชันนี้เป็น async ด้วย ต้อง `await` ทุกจุดเรียก
+export async function createSupabaseServerClient() {
+  const cookieStore = await cookies();
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
