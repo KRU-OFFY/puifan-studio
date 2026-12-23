@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { logout } from "@/lib/auth/actions";
 import { DASHBOARD_NAV_LINKS, NAV_PATH_HINT } from "@/lib/nav/links";
 import { reportError } from "@/lib/errors.server";
 import type { UserMessage } from "@/lib/errors";
@@ -60,11 +59,6 @@ export default async function DashboardPage() {
             เข้าสู่ระบบในชื่อ <strong>{user.email}</strong>
           </p>
         </div>
-        <form action={logout}>
-          <button type="submit" className="auth-submit" style={{ width: "auto" }}>
-            ออกจากระบบ
-          </button>
-        </form>
       </div>
 
       <p style={{ color: "var(--muted)", marginTop: 16 }}>
