@@ -3,7 +3,7 @@
 > **อ่านไฟล์นี้ก่อนเริ่มทำงานต่อทุกครั้ง** แล้วดำเนินการจากส่วน "ขั้นตอนถัดไป" ด้านล่าง
 > เมื่อคืบหน้า อย่าลืมอัปเดตวันที่ และย้ายงานที่เสร็จไปไว้ในส่วน "ทำเสร็จแล้ว"
 
-**อัปเดตล่าสุด:** 15 ธ.ค. 2026 (main = `24be029` · PR #16 sanitize error merged · branch `feat/app-layout-nav` รอ merge)
+**อัปเดตล่าสุด:** 26 ธ.ค. 2026 (main = `f670c6d` · #18 nav shell + #19 patch next 14.2.35 + #20 อัปเกรด Next 15.5.31 / React 19 merged แล้วทั้งหมด)
 
 ---
 
@@ -13,7 +13,15 @@
 - ขอบเขต MVP: 7 เฟส จบที่ Export Production Package
 - ตัวชี้วัดหลัก: rewatch rate และ asset reuse ratio (สำคัญกว่า RPM)
 
-## ทำเสร็จล่าสุด (ส.ค.–ก.ย. 2026)
+## ทำเสร็จล่าสุด (ส.ค.–ธ.ค. 2026)
+- **✅ อัปเกรด Next 14 → 15.5.31 + React 19 — [PR #20](https://github.com/KRU-OFFY/puifan-studio/pull/20) merged (`f670c6d`, 23 ธ.ค. 2026 โดยหัวหน้า)**
+  - `createSupabaseServerClient` เป็น async (`await cookies()`) → ทุกจุดเรียกต้อง `await` (รวม `app/(app)/layout.tsx` จาก #18 ที่แก้มือตอน merge main เข้า #20)
+  - React 19 รีเซ็ตฟอร์มแบบ uncontrolled หลัง action จบ (finding Codex P2) → แก้ด้วย hook กลาง `lib/forms/useEchoActionState` + `lib/forms/values.ts` (`fv`): action คืนค่าที่ส่งมาใน state แล้วใช้เป็น `defaultValue` · ครอบ **13 จุดใน 7 ไฟล์** (ตัวเลข "15" ใน handoff เดิมผิด)
+  - Verify (รันจริงบน head `923766e` ซึ่งมี tree เดียวกับ main `f670c6d`): `npm ci` / typecheck / lint / test **134/134** / build ผ่าน · CircleCI `build-and-check` + `db-harness` ✅ · Vercel ✅ · diff ไม่พบ secret
+  - ⏳ **P2 ยังไม่ได้ยืนยันบนเบราว์เซอร์จริง** (ไม่มีรายงานผลจาก CHECKLIST) → หัวหน้าลองบน production: กรอกค่าที่ผ่าน validation ของเบราว์เซอร์แต่ server ปฏิเสธ (เช่น เว้นวรรคอย่างเดียว / slug ผิดรูปแบบ / อีเมล `a@b`) แล้วดูว่าค่าที่พิมพ์ไม่หาย
+- **✅ #18 nav shell — merged (`348ce1d`, 22 ธ.ค. 2026)** และ **#19 patch `next` 14.2.35 — merged (`edaed9f`)** · หัวหน้าตรวจ Preview #18 ด้วยตาแล้ว: เมนูขึ้นทุกหน้า · ลิงก์ลัด 6 ลิงก์เข้าถูกช่อง · ออกจากระบบได้ (ผลล็อกเอาต์รายงานโดยหัวหน้า)
+- **⚠️ หนี้ที่รู้และยังเปิด — `npm audit` 4 รายการ (1 moderate, 3 high) บน main:** `next@15.5.31` pin `postcss@8.4.31` ตายตัว → ดึง `nanoid@3.3.16` + `source-map-js@1.2.1` ที่มีช่องโหว่ · `15.5.31` คือ 15.x ล่าสุดและไม่มี patch ในสาย 15 · ทางแก้ที่ npm เสนอคือ `next@16.5.3` (breaking) → **ห้าม `npm audit fix --force`** · ประเมินเบื้องต้น (ยังไม่พิสูจน์) ว่าความเสี่ยงจริงต่ำเพราะ postcss รันตอน build กับ CSS ของโปรเจกต์เอง · ทางเลือกต่อไป: ลอง `overrides` postcss/nanoid ใน branch แยก หรือวางแผน Next 16 เป็นงานของตัวเอง
+- **ℹ️ เช็ก Cloudflare "Workers Builds: ai-youtube-studio" แดงทุกคอมมิต** — เป็นตัวผี (integration เก่า) ไม่เกี่ยวกับโค้ด · ทำให้ GitHub แสดง ✗ ทั้งที่ CI จริง (CircleCI/Vercel) เขียว → หายเมื่อตัด GitHub integration ตามงานเก็บกวาดฝั่งเจ้าของ
 - **✅ sanitize `error.message` ทั่วแอป — PR #16 merged (`24be029`, 30 ก.ย. 2026)** — `lib/errors.ts` (`toUserMessage`) + `lib/errors.server.ts` (`reportError`/`logServerError` ตัด JWT/คีย์ `sb_*`/Bearer ก่อน log) แทน 18 จุดที่เคยส่งข้อความดิบถึงผู้ใช้
   - ตรวจซ้ำ 15 ธ.ค. 2026 ด้วย grep `.message` ใน `app/ lib/ components/`: ที่เหลือใช้ match pattern หรือ log ฝั่ง server เท่านั้น ไม่มีจุดส่งข้อความดิบถึง UI (ผล test/CI อ้างตามรายงานใน commit ไม่ได้รันซ้ำ)
 - **✅ ปิด blocker deploy Vercel (18 ก.ย. 2026)** — `ai-you-tube-studio.vercel.app` = **Ready** ที่ `edb9477`
@@ -193,13 +201,15 @@
    - รอสมองเคาะ scope ก่อนทำ Plan
 3. **ตรวจว่า `vercel.json` ยังจำเป็นไหม** — ไม่ผิดแต่ซ้ำซ้อนกับ Framework Preset (Next.js) ใน dashboard · เก็บไว้ได้ ไม่เร่ง
 4. ~~แสดง `error.message` ดิบให้ผู้ใช้ทั่วแอป~~ — ✅ เสร็จใน PR #16 (ดูส่วน "ทำเสร็จล่าสุด")
-5. **✅ `app/(app)/layout.tsx` + nav ร่วม + deep link ช่อง — ทำแล้วบน branch `feat/app-layout-nav` (รอหัวหน้า merge)**
+5. **✅ `app/(app)/layout.tsx` + nav ร่วม + deep link ช่อง — merged แล้วใน #18 (`348ce1d`)**
    - shell ร่วมทุกหน้าใน `(app)`: เมนูหลัก (`APP_NAV_LINKS`) + รายการช่องของผู้ใช้พร้อมลิงก์ลัด ตอน/ตัวละคร/Asset (`channelNavLinks`) + ออกจากระบบ (ถอดปุ่มซ้ำบน Dashboard)
    - รายการช่องอ่านผ่าน RLS (ไม่ใช้ service role) เพดาน 20 ช่อง · error ผ่าน `reportError` · layout ตรวจ session ซ้ำเป็น defense in depth เท่านั้น — **แต่ละหน้ายังต้องตรวจ session/RLS ของตัวเอง** (layout กับ page render คู่ขนานกัน)
    - `lib/nav/links.test.ts` เพิ่ม 4 test: เมนูหลักไม่ชี้ route ตาย · segment ของ deep link ต้องมี `channels/[id]/<segment>/page.tsx` จริง · encode id
    - Verify (รันจริง 15 ธ.ค. 2026): lint ✅ · typecheck ✅ · test **121** (เพิ่ม 4) ✅ · build ✅ (ใช้ env placeholder) · `git diff` ไม่พบ secret
-   - ⏳ ยังไม่ได้ดูหน้าจริงด้วยตา (เปิดแอปไม่ได้) → หัวหน้าเปิด Preview ดู: shell ขึ้นทุกหน้า · ลิงก์ลัดตอน/ตัวละคร/Asset กดแล้วเข้าถูกช่อง · ออกจากระบบได้
-6. **งานเก็บกวาดฝั่งเจ้าของ** (คู่ขนาน ไม่บล็อกงานโค้ด): ลบ Cloudflare Worker · branch protection main
+   - ✅ หัวหน้าดูหน้าจริงบน Preview แล้ว (ดูส่วน "ทำเสร็จล่าสุด")
+6. **งานเก็บกวาดฝั่งเจ้าของ** (คู่ขนาน ไม่บล็อกงานโค้ด): ลบ Cloudflare Worker + ตัด GitHub integration · ลบ Vercel project ผี `banwai-line-school-drive` (build repo นี้ซ้ำ) · branch protection main + เปิด auto-delete head branches · ลบ remote branch `feat/dashboard-nav-shortcuts`, `docs/progress-after-pr14` · **ข้อมูลทดสอบใน DB จริง 3 ชิ้น** (workspace `puifun` · channel `ทดสอบ` · character `ปุย` — ดูรายละเอียดใน PR #17) ยังไม่ถูกลบ
+7. **ยืนยัน P2 บนเบราว์เซอร์จริง** (ดูส่วน "ทำเสร็จล่าสุด" ข้อ #20) · ตัดสินใจ PR เก่า #17 / #10 / #6 (#6 vitest 2→3 แตะ package files ร่วมกับ #20 → ปิดแล้วให้ Dependabot เปิดใหม่หลัง #20)
+8. **หนี้ `npm audit`** (postcss/nanoid ผ่าน next 15) — ดูส่วน "ทำเสร็จล่าสุด"
 
 ## งานฝั่งเจ้าของ (ผมทำแทนไม่ได้ — ทำคู่ขนาน)
 - **จองแฮนเดิล YouTube `@puifun`** — ด่วนสุด
@@ -212,5 +222,6 @@
 
 ## บันทึกการตัดสินใจ / โน้ตสำคัญ
 - เลือกชื่อ "ปุยฝัน" เพราะชื่อเดิม "ปุยนุ่น" ติดแบรนด์เชิงพาณิชย์ + เพลงดังในผลค้นหา + มีข่าวเชิงลบพ่วง
-- Scaffold ใช้ Next.js 14 (App Router) + `@supabase/ssr` เพื่อให้เข้ากับ Vercel/Server Components
+- Scaffold ใช้ Next.js 14 (App Router) + `@supabase/ssr` เพื่อให้เข้ากับ Vercel/Server Components · **ปัจจุบัน (หลัง #20) = Next 15.5.31 + React 19** — `next lint` ขึ้นประกาศ deprecation แบบแจ้งเตือนเท่านั้น **อย่ารัน codemod `next-lint-to-eslint-cli`** โดยไม่ผ่านหัวหน้า
+- Vercel Preview ใช้ฐานข้อมูล Supabase ตัวเดียวกับ production (`sxevdedipklivvgxosap`) → ทดสอบบน Preview = เขียนข้อมูลจริง ต้องลบข้อมูลทดสอบหลังใช้ทุกครั้ง
 - Package manager = npm (ถ้าเปลี่ยนภายหลัง ต้องอัปเดต CLAUDE.md ด้วย)
